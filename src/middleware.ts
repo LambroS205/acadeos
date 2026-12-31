@@ -7,6 +7,7 @@ const PROTECTED_PREFIXES = [
   "/staff",
   "/admin",
   "/super-admin",
+  "/unauthorized",
 ];
 
 export async function middleware(request: NextRequest) {
@@ -16,7 +17,7 @@ export async function middleware(request: NextRequest) {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
-  // Tuyến công khai (/, /login, /verify/*, /portfolio/*, /api/health) cho phép truy cập trực tiếp
+  // Tuyến công khai (/, /login, /org/*, /verify/*, /portfolio/*, /api/health) cho phép truy cập trực tiếp
   if (!isProtected) {
     return NextResponse.next();
   }
@@ -62,12 +63,14 @@ export async function middleware(request: NextRequest) {
   if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", pathname);
+    if (pathname !== "/unauthorized") {
+      url.searchParams.set("next", pathname);
+    }
     return NextResponse.redirect(url);
   }
 
-  // Lưu ý: Kiểm tra vai trò chi tiết (RBAC) được thực hiện ở Server Components / Actions
-  // kết hợp chính sách PostgreSQL RLS nhằm tránh gọi CSDL thừa tại Edge Middleware.
+  // Kiểm tra vai trò chi tiết (RBAC) được thực hiện ở Server Components / Actions (requireRole)
+  // kết hợp PostgreSQL RLS trên toàn bộ 15 bảng nhằm tránh gọi CSDL thừa tại Edge Middleware.
   return response;
 }
 

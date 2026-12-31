@@ -1,10 +1,19 @@
+import Link from "next/link";
 import {
+  ArrowRight,
   Building2,
   FileCheck2,
   GraduationCap,
+  LogIn,
   Radar,
   ShieldCheck,
 } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { OrganizationBrandingSchema } from "@/lib/tenant";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+export const dynamic = "force-dynamic";
 
 const MODULES = [
   {
@@ -33,21 +42,54 @@ const MODULES = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const orgs = await prisma.organization
+    .findMany({
+      where: { isActive: true },
+      orderBy: { slug: "asc" },
+      select: { id: true, slug: true, name: true, branding: true },
+    })
+    .catch(() => []);
+
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16">
-      <header className="mb-14 text-center">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1 text-sm font-medium text-blue-700">
-          <ShieldCheck className="h-4 w-4" />
+    <main className="mx-auto max-w-5xl px-6 py-14 sm:py-16">
+      <header className="mb-12 text-center">
+        <Badge variant="brand" className="mb-4 gap-2 px-3.5 py-1 text-sm">
+          <ShieldCheck className="size-4" aria-hidden="true" />
           Nền tảng Multi-Tenant — Next.js + Supabase + Prisma
-        </div>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900">
+        </Badge>
+        <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
           AcadeOS
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-lg text-slate-600">
+        <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 sm:text-lg">
           Hệ sinh thái thông tin quản trị đại học và kết nối năng lực nghề
           nghiệp — sẵn sàng triển khai linh hoạt cho nhiều tổ chức đào tạo.
         </p>
+
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <Button asChild size="lg">
+            <Link href="/login">
+              <LogIn className="size-4" aria-hidden="true" />
+              Đăng nhập hệ thống
+            </Link>
+          </Button>
+          {orgs.map((org) => {
+            const branding = OrganizationBrandingSchema.parse(org.branding ?? {});
+            return (
+              <Button key={org.id} asChild variant="outline" size="lg">
+                <Link href={`/org/${org.slug}`}>
+                  <span
+                    aria-hidden="true"
+                    className="size-2.5 rounded-full"
+                    style={{ backgroundColor: branding.primaryColor }}
+                  />
+                  Cổng {branding.shortName}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            );
+          })}
+        </div>
       </header>
 
       <section className="grid gap-6 md:grid-cols-2">
@@ -56,9 +98,9 @@ export default function HomePage() {
           return (
             <article
               key={item.title}
-              className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-shadow hover:shadow-sm"
             >
-              <Icon className="mb-3 h-7 w-7 text-blue-700" />
+              <Icon className="mb-3 size-7 text-blue-700" aria-hidden="true" />
               <h2 className="text-lg font-semibold text-slate-900">
                 {item.title}
               </h2>
