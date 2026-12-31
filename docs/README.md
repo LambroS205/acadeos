@@ -11,6 +11,7 @@ Tất cả tài liệu `.md` và tài liệu/sơ đồ `.html` phục vụ con n
 ## 02-ky-thuat/ — Kiến trúc, API, CSDL, bảo mật, tích hợp
 
 * [Kiến trúc Đa tổ chức (Multi-Tenant) AcadeOS](02-ky-thuat/multi-tenant-architecture.md) — Chiến lược cô lập dữ liệu organization_id + PostgreSQL RLS, cấu hình White-Label JSONB, phân quyền 6 vai trò và quy trình onboarding tổ chức mới.
+* [Báo cáo & Bộ ca kiểm thử hệ thống AcadeOS](02-ky-thuat/test-cases.md) — Tổng hợp kết quả kiểm thử Unit Test (33/33 PASS), E2E trực tiếp trên Vercel (13/13 PASS) và bảo mật RBAC/Multi-Tenant phục vụ Chương 4 khóa luận.
 
 ## 03-san-pham/ — PRD, đặc tả tính năng, user stories, nghiệp vụ
 

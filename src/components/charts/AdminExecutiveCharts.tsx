@@ -183,7 +183,7 @@ export function AdminExecutiveCharts({
                       tick={{ fill: "#334155", fontSize: 11, fontWeight: 600 }}
                     />
                     <PolarRadiusAxis
-                      angle={90}
+                      angle={30}
                       domain={[0, 100]}
                       tickCount={6}
                       tick={{ fill: "#64748b", fontSize: 10 }}
