@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcadeOS — Sơ đồ Kiến trúc, UML & ERD (Multi-Tenant)</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    aside {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    aside h1 {
+      font-size: 18px;
+      margin: 0 0 4px;
+      color: var(--accent);
+    }
+    aside p {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      line-height: 1.4;
+    }
+    aside a {
+      display: block;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    aside a:hover { background: #eff6ff; color: var(--accent); }
+    main {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1280px;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 28px;
+      page-break-inside: avoid;
+    }
+    section h2 {
+      font-size: 18px;
+      margin: 0 0 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    section .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    .mermaid {
+      overflow-x: auto;
+      text-align: center;
+    }
+    @media print {
+      aside { display: none; }
+      main { padding: 0; max-width: 100%; }
+      section { border: none; padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>AcadeOS Diagrams</h1>
+    <p>Hệ sinh thái thông tin quản trị đại học &amp; kết nối năng lực nghề nghiệp (Multi-Tenant)</p>
+    <a href="#s1">1. Kiến trúc tổng thể 5 phân hệ</a>
+    <a href="#s2">2. Biểu đồ Use Case tổng quát</a>
+    <a href="#s3">3. Tuần tự: Một cửa &amp; PDF/QR</a>
+    <a href="#s4">4. Tuần tự: Xác thực QR công khai</a>
+    <a href="#s5">5. Tuần tự: Năng lực số &amp; Cảnh báo</a>
+    <a href="#s6">6. Hoạt động: Thẩm định &amp; SLA</a>
+    <a href="#s7">7. Trạng thái: Vòng đời hồ sơ</a>
+    <a href="#s8">8. Sơ đồ ERD (15 bảng)</a>
+  </aside>
+  <main>
+    <section id="s1">
+      <h2>1. Kiến trúc tổng thể hệ sinh thái 5 phân hệ Multi-Tenant</h2>
+      <p class="subtitle">Vercel (Free Tier) + Next.js App Router + Supabase (PostgreSQL RLS, Auth, Storage, Realtime) + Resend</p>
+      <div class="mermaid">
+flowchart TB
+    subgraph Clients["Tầng Người dùng & Cơ quan bên ngoài"]
+        U_SA["SUPER_ADMIN"]
+        U_OA["ORG_ADMIN"]
+        U_ST["STAFF"]
+        U_AD["ADVISOR"]
+        U_SV["STUDENT"]
+        U_PB["PUBLIC"]
+    end
+    subgraph Edge["Vercel (Free Tier) — Next.js App Router + TypeScript"]
+        MW["Middleware (Auth + RBAC + Tenant)"]
+        UI["UI Layer (Tailwind + shadcn/ui + Recharts)"]
+        SA["Server Actions & Route Handlers (Zod + PDF/QR)"]
+        PUB["Công khai: /verify/[code] & /portfolio/[token]"]
+    end
+    subgraph CoreModules["5 Phân hệ Quy hoạch"]
+        M1["1. Hành chính một cửa số"]
+        M2["2. Học vụ & NCKH"]
+        M3["3. Năng lực số & Cảnh báo sớm"]
+        M4["4. Kết nối năng lực nghề nghiệp"]
+        M5["5. Học phí (VietQR giả lập)"]
+    end
+    subgraph Cloud["Supabase (Free Tier) & Dịch vụ tích hợp"]
+        DB["PostgreSQL + Prisma (15 bảng + RLS)"]
+        AUTH["Supabase Auth"]
+        STG["Supabase Storage"]
+        RT["Supabase Realtime"]
+        MAIL["Resend Email"]
+        CRON["GitHub Actions Keep-Alive"]
+    end
+    U_SA & U_OA & U_ST & U_AD & U_SV --> MW --> UI --> SA
+    U_PB --> PUB --> SA
+    SA --> M1 & M2 & M3 & M4 & M5 --> DB
+    SA --> AUTH & STG & RT & MAIL
+    CRON -->|"GET /api/health"| SA
+      </div>
+    </section>
+
+    <section id="s2">
+      <h2>2. Biểu đồ Use Case tổng quát (6 tác nhân)</h2>
+      <p class="subtitle">Hỗ trợ triển khai đa tổ chức với cô lập dữ liệu hoàn toàn theo organization_id</p>
+      <div class="mermaid">
+flowchart LR
+    SA(["SUPER_ADMIN"])
+    OA(["ORG_ADMIN"])
+    ST(["STAFF"])
+    AD(["ADVISOR"])
+    SV(["STUDENT"])
+    PB(["PUBLIC"])
+    subgraph Sys["AcadeOS Multi-Tenant"]
+        UC1["UC01: Quản lý đa tổ chức & White-label"]
+        UC2["UC02: Cấu hình SLA, trọng số & cảnh báo"]
+        UC3["UC03: Quản lý khoa, lớp, học phần & user"]
+        UC4["UC04: Dashboard SLA & rủi ro học vụ"]
+        UC5["UC05: Quản lý danh mục thủ tục một cửa"]
+        UC6["UC06: Nộp đơn một cửa & theo dõi SLA"]
+        UC7["UC07: Thẩm định, bổ sung, phê duyệt hồ sơ"]
+        UC8["UC08: Xuất văn bản PDF gắn mã QR"]
+        UC9["UC09: Cập nhật điểm & chuyên cần"]
+        UC10["UC10: Xem bảng điểm, NCKH & chứng chỉ"]
+        UC11["UC11: Biểu đồ năng lực số 5 trục"]
+        UC12["UC12: Cảnh báo sớm học vụ"]
+        UC13["UC13: Chia sẻ Portfolio nghề nghiệp"]
+        UC14["UC14: Cơ hội thực tập / việc làm"]
+        UC15["UC15: Xác thực QR /verify/[code]"]
+        UC16["UC16: Xem Portfolio /portfolio/[token]"]
+    end
+    SA --> UC1
+    OA --> UC2 & UC3 & UC4 & UC5
+    ST --> UC5 & UC7 & UC8 & UC9 & UC14
+    AD --> UC7 & UC10 & UC11 & UC12
+    SV --> UC6 & UC10 & UC11 & UC12 & UC13 & UC14
+    PB --> UC15 & UC16
+      </div>
+    </section>
+
+    <section id="s3">
+      <h2>3. Biểu đồ tuần tự — Nộp, duyệt hồ sơ một cửa và cấp PDF gắn QR</h2>
+      <p class="subtitle">Cập nhật trạng thái tức thời qua Supabase Realtime và lưu nhật ký kiểm toán Audit Log</p>
+      <div class="mermaid">
+sequenceDiagram
+    actor SV as Sinh viên
+    actor ST as Chuyên viên
+    participant UI as Next.js UI
+    participant SA as Server Actions
+    participant DB as PostgreSQL (RLS)
+    participant STG as Storage
+    participant RT as Realtime
+    participant PDF as React-PDF + QR
+
+    SV->>UI: Điền đơn & đính kèm minh chứng
+    UI->>SA: submitServiceRequest()
+    SA->>STG: Upload minh chứng theo org_id
+    SA->>DB: INSERT service_requests + audit_log
+    DB-->>RT: Broadcast thay đổi
+    RT-->>ST: Hiển thị hồ sơ mới
+    ST->>SA: reviewRequest(APPROVED)
+    SA->>PDF: Sinh PDF theo branding tổ chức + QR
+    SA->>STG: Lưu file PDF đã duyệt
+    SA->>DB: TRANSACTION: ISSUED + issued_documents + audit_log
+    DB-->>RT: Đồng bộ ISSUED
+    RT-->>SV: Sẵn sàng tải PDF
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2>4. Biểu đồ tuần tự — Xác thực văn bản PDF công khai (/verify/[code])</h2>
+      <p class="subtitle">Truy vấn an toàn qua hàm SECURITY DEFINER, không cấp quyền đọc bảng trực tiếp cho anon</p>
+      <div class="mermaid">
+sequenceDiagram
+    actor PB as Cơ quan / Nhà tuyển dụng
+    participant Page as /verify/[code]
+    participant RPC as verify_issued_document()
+    participant DB as PostgreSQL
+
+    PB->>Page: Quét mã QR trên PDF
+    Page->>RPC: Truyền document_code
+    RPC->>DB: Đối chiếu trạng thái & tổ chức cấp
+    alt Hợp lệ
+        DB-->>Page: Hiển thị HỢP LỆ + thông tin đối chiếu
+    else Không hợp lệ / Thu hồi
+        DB-->>Page: Cảnh báo KHÔNG HỢP LỆ
+    end
+      </div>
+    </section>
+
+    <section id="s5">
+      <h2>5. Biểu đồ tuần tự — Biểu đồ năng lực số, Cảnh báo sớm & Portfolio</h2>
+      <p class="subtitle">Tính toán theo tham số động trong organizations.settings</p>
+      <div class="mermaid">
+sequenceDiagram
+    actor SV as Sinh viên
+    actor AD as Cố vấn học tập
+    participant Engine as Competency & EWS Engine
+    participant DB as PostgreSQL (RLS)
+    participant Mail as Resend
+
+    Engine->>DB: Đọc settings, enrollments, achievements
+    Engine->>Engine: Tính 5 trục năng lực [0-100] & mức rủi ro
+    Engine->>DB: Lưu competency_snapshots
+    alt Rủi ro MEDIUM / CRITICAL
+        Engine->>DB: INSERT early_warning_alerts
+        Engine->>Mail: Gửi email tới SV & Cố vấn
+        Mail-->>AD: Thông báo hỗ trợ sớm
+    end
+    SV->>DB: Bật chia sẻ /portfolio/[token]
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2>6. Biểu đồ hoạt động — Thẩm định hồ sơ một cửa có kiểm soát SLA</h2>
+      <p class="subtitle">Bao gồm nhánh yêu cầu bổ sung, sơ duyệt cố vấn và cấp PDF tự động</p>
+      <div class="mermaid">
+flowchart TD
+    Start(["Bắt đầu"]) --> A["Khởi tạo bản nháp DRAFT"]
+    A --> B{"Đủ minh chứng?"}
+    B -- "Chưa" --> A
+    B -- "Đủ" --> C["Nộp SUBMITTED & tính SLA"]
+    C --> D["Tiếp nhận IN_REVIEW"]
+    D --> E{"Hợp lệ?"}
+    E -- "Bổ sung" --> F["NEED_REVISION"] --> G["Nộp lại"] --> D
+    E -- "Từ chối" --> H["REJECTED"] --> End(["Kết thúc"])
+    E -- "Hợp lệ" --> I{"Cần cố vấn sơ duyệt?"}
+    I -- "Có" --> J["Cố vấn xác nhận"] --> K["APPROVED"]
+    I -- "Không" --> K
+    K --> L["Sinh PDF gắn QR"] --> M["ISSUED + Email"] --> End
+      </div>
+    </section>
+
+    <section id="s7">
+      <h2>7. Biểu đồ trạng thái — Vòng đời hồ sơ hành chính một cửa</h2>
+      <p class="subtitle">Ràng buộc chuyển trạng thái chuẩn hóa trong RequestStatus enum</p>
+      <div class="mermaid">
+stateDiagram-v2
+    [*] --> DRAFT: Tạo đơn
+    DRAFT --> SUBMITTED: Nộp hồ sơ + tính hạn SLA
+    SUBMITTED --> IN_REVIEW: Chuyên viên tiếp nhận
+    IN_REVIEW --> NEED_REVISION: Yêu cầu bổ sung
+    NEED_REVISION --> IN_REVIEW: Bổ sung lại
+    IN_REVIEW --> APPROVED: Phê duyệt
+    IN_REVIEW --> REJECTED: Từ chối
+    APPROVED --> ISSUED: Cấp văn bản PDF gắn QR
+    ISSUED --> [*]
+    REJECTED --> [*]
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2>8. Sơ đồ thực thể – liên kết ERD (15 bảng Multi-Tenant)</h2>
+      <p class="subtitle">Mọi bảng nghiệp vụ đều gắn organization_id để cô lập dữ liệu giữa nhiều tổ chức</p>
+      <div class="mermaid">
+erDiagram
+    ORGANIZATIONS ||--o{ DEPARTMENTS : "has"
+    ORGANIZATIONS ||--o{ ACADEMIC_CLASSES : "has"
+    ORGANIZATIONS ||--o{ PROFILES : "owns"
+    ORGANIZATIONS ||--o{ PROCEDURE_TEMPLATES : "configures"
+    ORGANIZATIONS ||--o{ SERVICE_REQUESTS : "scopes"
+    ORGANIZATIONS ||--o{ ACADEMIC_TERMS : "defines"
+    ORGANIZATIONS ||--o{ COURSES : "offers"
+    ORGANIZATIONS ||--o{ CAREER_OPPORTUNITIES : "publishes"
+    DEPARTMENTS ||--o{ ACADEMIC_CLASSES : "contains"
+    DEPARTMENTS ||--o{ PROFILES : "assigns"
+    DEPARTMENTS ||--o{ COURSES : "manages"
+    ACADEMIC_CLASSES ||--o{ PROFILES : "enrolls"
+    PROFILES ||--o{ ACADEMIC_CLASSES : "advises"
+    PROCEDURE_TEMPLATES ||--o{ SERVICE_REQUESTS : "instantiates"
+    PROFILES ||--o{ SERVICE_REQUESTS : "submits"
+    SERVICE_REQUESTS ||--o{ REQUEST_AUDIT_LOGS : "logs"
+    PROFILES ||--o{ REQUEST_AUDIT_LOGS : "performs"
+    SERVICE_REQUESTS ||--o| ISSUED_DOCUMENTS : "issues"
+    ACADEMIC_TERMS ||--o{ ENROLLMENTS : "contains"
+    COURSES ||--o{ ENROLLMENTS : "registers"
+    PROFILES ||--o{ ENROLLMENTS : "studies"
+    PROFILES ||--o{ RESEARCH_ACHIEVEMENTS : "achieves"
+    PROFILES ||--o{ COMPETENCY_SNAPSHOTS : "generates"
+    PROFILES ||--o{ EARLY_WARNING_ALERTS : "receives"
+    ACADEMIC_TERMS ||--o{ EARLY_WARNING_ALERTS : "triggers"
+      </div>
+    </section>
+  </main>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: "default", securityLevel: "loose" });
+  </script>
+</body>
+</html>

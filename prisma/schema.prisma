@@ -1,0 +1,423 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserRole {
+  SUPER_ADMIN
+  ORG_ADMIN
+  STAFF
+  ADVISOR
+  STUDENT
+
+  @@map("user_role")
+}
+
+enum RequestStatus {
+  DRAFT
+  SUBMITTED
+  IN_REVIEW
+  NEED_REVISION
+  APPROVED
+  ISSUED
+  REJECTED
+
+  @@map("request_status")
+}
+
+enum CompetencyPillar {
+  FOUNDATION
+  MAJOR
+  PUBLIC_ADMIN
+  DIGITAL_SKILL
+  RESEARCH_INTEGRATION
+
+  @@map("competency_pillar")
+}
+
+enum AchievementType {
+  PAPER_OR_PROJECT
+  AWARD
+  CERTIFICATE
+  INTERNSHIP
+
+  @@map("achievement_type")
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  CRITICAL
+
+  @@map("alert_severity")
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+
+  @@map("alert_status")
+}
+
+enum OpportunityType {
+  INTERNSHIP
+  FULL_TIME
+  PART_TIME
+  SCHOLARSHIP
+  RESEARCH_LAB
+
+  @@map("opportunity_type")
+}
+
+// ============================================================
+// 1. MULTI-TENANT & IDENTITY (4 models)
+// ============================================================
+
+model Organization {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique
+  name         String
+  customDomain String?  @unique @map("custom_domain")
+  branding     Json     @default("{}")
+  settings     Json     @default("{}")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  departments          Department[]
+  academicClasses      AcademicClass[]
+  profiles             Profile[]
+  procedureTemplates   ProcedureTemplate[]
+  serviceRequests      ServiceRequest[]
+  requestAuditLogs     RequestAuditLog[]
+  issuedDocuments      IssuedDocument[]
+  academicTerms        AcademicTerm[]
+  courses              Course[]
+  enrollments          Enrollment[]
+  researchAchievements ResearchAchievement[]
+  competencySnapshots  CompetencySnapshot[]
+  careerOpportunities  CareerOpportunity[]
+  earlyWarningAlerts   EarlyWarningAlert[]
+
+  @@map("organizations")
+}
+
+model Department {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  academicClasses AcademicClass[]
+  profiles        Profile[]
+  courses         Course[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("departments")
+}
+
+model AcademicClass {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  departmentId   String   @map("department_id") @db.Uuid
+  advisorId      String?  @map("advisor_id") @db.Uuid
+  code           String
+  cohort         String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department   Department   @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  advisor      Profile?     @relation("ClassAdvisor", fields: [advisorId], references: [id], onDelete: SetNull)
+  students     Profile[]    @relation("ClassStudents")
+
+  @@unique([organizationId, code])
+  @@index([organizationId, departmentId])
+  @@index([advisorId])
+  @@map("academic_classes")
+}
+
+model Profile {
+  id                String   @id @db.Uuid // Matches Supabase auth.users.id
+  organizationId    String   @map("organization_id") @db.Uuid
+  departmentId      String?  @map("department_id") @db.Uuid
+  classId           String?  @map("class_id") @db.Uuid
+  userCode          String   @map("user_code")
+  email             String
+  fullName          String   @map("full_name")
+  role              UserRole @default(STUDENT)
+  portfolioToken    String?  @unique @map("portfolio_token")
+  isPortfolioPublic Boolean  @default(false) @map("is_portfolio_public")
+  avatarUrl         String?  @map("avatar_url")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department           Department?           @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  academicClass        AcademicClass?        @relation("ClassStudents", fields: [classId], references: [id], onDelete: SetNull)
+  advisedClasses       AcademicClass[]       @relation("ClassAdvisor")
+  serviceRequests      ServiceRequest[]      @relation("StudentRequests")
+  auditLogs            RequestAuditLog[]     @relation("AuditActor")
+  enrollments          Enrollment[]
+  researchAchievements ResearchAchievement[]
+  competencySnapshots  CompetencySnapshot[]
+  earlyWarningAlerts   EarlyWarningAlert[]
+
+  @@unique([organizationId, userCode])
+  @@unique([organizationId, email])
+  @@index([organizationId, role])
+  @@index([classId])
+  @@map("profiles")
+}
+
+// ============================================================
+// 2. DIGITAL ONE-STOP SERVICE (4 models)
+// ============================================================
+
+model ProcedureTemplate {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  code            String
+  name            String
+  description     String?
+  slaHours        Int      @default(48) @map("sla_hours")
+  requiresAdvisor Boolean  @default(false) @map("requires_advisor")
+  feeAmount       Decimal  @default(0) @map("fee_amount") @db.Decimal(12, 2)
+  formSchema      Json     @default("[]") @map("form_schema")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceRequests ServiceRequest[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive])
+  @@map("procedure_templates")
+}
+
+model ServiceRequest {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  templateId     String        @map("template_id") @db.Uuid
+  studentId      String        @map("student_id") @db.Uuid
+  requestCode    String        @unique @map("request_code")
+  status         RequestStatus @default(DRAFT)
+  payload        Json          @default("{}")
+  attachmentUrl  String?       @map("attachment_url")
+  slaDueAt       DateTime?     @map("sla_due_at") @db.Timestamptz(6)
+  submittedAt    DateTime?     @map("submitted_at") @db.Timestamptz(6)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  template       ProcedureTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  student        Profile           @relation("StudentRequests", fields: [studentId], references: [id], onDelete: Cascade)
+  auditLogs      RequestAuditLog[]
+  issuedDocument IssuedDocument?
+
+  @@index([organizationId, status, slaDueAt])
+  @@index([studentId, status])
+  @@index([templateId])
+  @@map("service_requests")
+}
+
+model RequestAuditLog {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  requestId      String         @map("request_id") @db.Uuid
+  actorId        String         @map("actor_id") @db.Uuid
+  fromStatus     RequestStatus? @map("from_status")
+  toStatus       RequestStatus  @map("to_status")
+  note           String?
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request      ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor        Profile        @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, requestId, createdAt])
+  @@index([actorId])
+  @@map("request_audit_logs")
+}
+
+model IssuedDocument {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  requestId      String    @unique @map("request_id") @db.Uuid
+  documentCode   String    @unique @map("document_code")
+  pdfPath        String    @map("pdf_path")
+  qrHash         String    @map("qr_hash")
+  isRevoked      Boolean   @default(false) @map("is_revoked")
+  revokedReason  String?   @map("revoked_reason")
+  issuedAt       DateTime  @default(now()) @map("issued_at") @db.Timestamptz(6)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(6)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request      ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, issuedAt])
+  @@map("issued_documents")
+}
+
+// ============================================================
+// 3. ACADEMICS & RESEARCH (4 models)
+// ============================================================
+
+model AcademicTerm {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  startDate      DateTime @map("start_date") @db.Date
+  endDate        DateTime @map("end_date") @db.Date
+  isCurrent      Boolean  @default(false) @map("is_current")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  enrollments        Enrollment[]
+  earlyWarningAlerts EarlyWarningAlert[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isCurrent])
+  @@map("academic_terms")
+}
+
+model Course {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  departmentId   String?          @map("department_id") @db.Uuid
+  code           String
+  name           String
+  credits        Int
+  pillar         CompetencyPillar
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  enrollments  Enrollment[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, pillar])
+  @@map("courses")
+}
+
+model Enrollment {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  termId         String   @map("term_id") @db.Uuid
+  courseId       String   @map("course_id") @db.Uuid
+  studentId      String   @map("student_id") @db.Uuid
+  score10        Decimal? @map("score_10") @db.Decimal(4, 2)
+  absencePct     Decimal  @default(0) @map("absence_pct") @db.Decimal(5, 2)
+  isPassed       Boolean  @default(false) @map("is_passed")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  term         AcademicTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  student      Profile      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([termId, courseId, studentId])
+  @@index([organizationId, studentId])
+  @@index([organizationId, termId])
+  @@map("enrollments")
+}
+
+model ResearchAchievement {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  studentId      String          @map("student_id") @db.Uuid
+  type           AchievementType
+  title          String
+  level          String?
+  evidenceUrl    String?         @map("evidence_url")
+  bonusPoints    Decimal         @default(0) @map("bonus_points") @db.Decimal(5, 2)
+  isVerified     Boolean         @default(false) @map("is_verified")
+  achievedAt     DateTime?       @map("achieved_at") @db.Date
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student      Profile      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, studentId, isVerified])
+  @@map("research_achievements")
+}
+
+// ============================================================
+// 4. COMPETENCY, CAREER & EARLY WARNING (3 models)
+// ============================================================
+
+model CompetencySnapshot {
+  id                String   @id @default(uuid()) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  studentId         String   @map("student_id") @db.Uuid
+  foundationScore   Decimal  @map("foundation_score") @db.Decimal(5, 2)
+  majorScore        Decimal  @map("major_score") @db.Decimal(5, 2)
+  publicAdminScore  Decimal  @map("public_admin_score") @db.Decimal(5, 2)
+  digitalSkillScore Decimal  @map("digital_skill_score") @db.Decimal(5, 2)
+  researchScore     Decimal  @map("research_score") @db.Decimal(5, 2)
+  overallScore      Decimal  @map("overall_score") @db.Decimal(5, 2)
+  computedAt        DateTime @default(now()) @map("computed_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student      Profile      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, studentId, computedAt])
+  @@map("competency_snapshots")
+}
+
+model CareerOpportunity {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  title          String
+  companyName    String           @map("company_name")
+  type           OpportunityType  @default(INTERNSHIP)
+  targetPillar   CompetencyPillar @map("target_pillar")
+  minScore       Decimal          @default(0) @map("min_score") @db.Decimal(5, 2)
+  location       String?
+  applyUrl       String?          @map("apply_url")
+  description    String?
+  isActive       Boolean          @default(true) @map("is_active")
+  deadline       DateTime?        @db.Date
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, isActive, targetPillar])
+  @@map("career_opportunities")
+}
+
+model EarlyWarningAlert {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  studentId      String        @map("student_id") @db.Uuid
+  termId         String        @map("term_id") @db.Uuid
+  severity       AlertSeverity
+  status         AlertStatus   @default(OPEN)
+  reason         String
+  emailSent      Boolean       @default(false) @map("email_sent")
+  resolvedAt     DateTime?     @map("resolved_at") @db.Timestamptz(6)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student      Profile      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  term         AcademicTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status, severity])
+  @@index([studentId, termId])
+  @@map("early_warning_alerts")
+}

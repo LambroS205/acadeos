@@ -1,0 +1,35 @@
+# Chỉ mục tài liệu dự án AcadeOS
+
+Tất cả tài liệu `.md` và tài liệu/sơ đồ `.html` phục vụ con người đọc của dự án **AcadeOS** đều được tổ chức tại đây theo quy chuẩn phân nhóm. Khi thêm mới bất kỳ tài liệu nào, hãy cập nhật 1 dòng mô tả vào đúng mục bên dưới.
+
+## 01-tong-quan/ — Tổng quan, mục tiêu, phạm vi, roadmap
+
+* [Tài liệu đặc tả dự án AcadeOS](01-tong-quan/acadeos-spec.md) — Tổng quan nghiệp vụ, phạm vi khoanh vùng, phân quyền RBAC, tech stack và quy tắc phát triển cho hệ thống AcadeOS.
+* [Thuyết minh khóa luận tốt nghiệp AcadeOS](01-tong-quan/thuyet-minh-khoa-luan-acadeos.docx) — Thuyết minh khóa luận tốt nghiệp chuẩn APAG gồm trang bìa, lời cam đoan, mục lục, phần mở đầu, đề cương chi tiết 5 chương và tài liệu tham khảo.
+* [Kế hoạch phát triển chi tiết AcadeOS](01-tong-quan/development-roadmap.md) — Lộ trình thực hiện 7 giai đoạn (10 tuần, đến 14/03/2027) từ thiết lập hạ tầng Cloud, xây dựng các phân hệ Multi-Tenant, kiểm thử đến hoàn thiện khóa luận.
+
+## 02-ky-thuat/ — Kiến trúc, API, CSDL, bảo mật, tích hợp
+
+* [Kiến trúc Đa tổ chức (Multi-Tenant) AcadeOS](02-ky-thuat/multi-tenant-architecture.md) — Chiến lược cô lập dữ liệu organization_id + PostgreSQL RLS, cấu hình White-Label JSONB, phân quyền 6 vai trò và quy trình onboarding tổ chức mới.
+
+## 03-san-pham/ — PRD, đặc tả tính năng, user stories, nghiệp vụ
+
+* *(Chưa có tài liệu)*
+
+## 04-van-hanh/ — Deploy Vercel/Supabase, CI/CD, backup, runbook
+
+* *(Chưa có tài liệu)*
+
+## 05-mau/ — Biểu mẫu, template, checklist tái sử dụng
+
+* [Mẫu thuyết minh khóa luận](05-mau/mau-thuyet-minh-khoa-luan.pdf) — Tài liệu mẫu chuẩn bố cục thuyết minh khóa luận ngành Hệ thống thông tin tại Học viện Hành chính và Quản trị công.
+* [Prompt tạo thuyết minh khóa luận AcadeOS](05-mau/prompt-tao-thuyet-minh-khoa-luan.md) — Câu lệnh chuẩn hóa gửi cho Antigravity để sinh tự động file thuyết minh khóa luận định dạng `.docx`.
+
+## 06-design/ — UI/UX, wireframe, sơ đồ UML/BPMN/ERD
+
+* [Hệ thống sơ đồ UML & ERD Multi-Tenant AcadeOS](06-design/acadeos-uml-erd.md) — Tài liệu Mermaid gồm 8 sơ đồ (Kiến trúc 5 phân hệ, Use Case, 3 Tuần tự, Hoạt động, Trạng thái, ERD 15 bảng) kèm từ điển dữ liệu và ma trận RLS.
+* [Trình xem sơ đồ AcadeOS (HTML)](06-design/acadeos-diagrams.html) — Bản HTML tự chứa hiển thị trực quan toàn bộ 8 sơ đồ Mermaid, hỗ trợ điều hướng nhanh và in ấn đưa vào báo cáo khóa luận.
+
+## 99-ghi-chu/ — Nháp, ghi chú nhanh, biên bản làm việc
+
+* *(Chưa có tài liệu)*

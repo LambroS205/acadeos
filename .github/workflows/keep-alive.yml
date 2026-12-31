@@ -1,0 +1,19 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Ping mỗi 3 ngày để tránh Supabase Free Tier tạm dừng sau 7 ngày không hoạt động
+    - cron: "0 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping AcadeOS healthcheck
+        run: |
+          if [ -z "${{ secrets.APP_URL }}" ]; then
+            echo "APP_URL secret is not configured yet. Skipping ping."
+            exit 0
+          fi
+          curl --fail --silent --show-error "${{ secrets.APP_URL }}/api/health"
