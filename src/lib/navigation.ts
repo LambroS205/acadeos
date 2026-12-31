@@ -41,7 +41,7 @@ export const PORTAL_CONFIGS: Record<UserRole, PortalConfig> = {
     basePath: "/student",
     items: [
       { label: "Tổng quan", href: "/student", icon: "layout-dashboard", description: "Tình trạng hồ sơ, tiến độ học tập và thông báo tổ chức", available: true },
-      { label: "Hành chính một cửa", href: "/student/requests", icon: "file-check", description: "Nộp đơn trực tuyến, theo dõi SLA và tải văn bản PDF/QR", available: false, phaseTag: "GĐ 3" },
+      { label: "Hành chính một cửa", href: "/student/requests", icon: "file-check", description: "Nộp đơn trực tuyến, theo dõi SLA và tải văn bản PDF/QR", available: true },
       { label: "Kết quả học tập", href: "/student/academics", icon: "graduation-cap", description: "Bảng điểm học kỳ, GPA hệ 10/hệ 4 và tín chỉ tích lũy", available: false, phaseTag: "GĐ 4" },
       { label: "NCKH & Thành tích", href: "/student/achievements", icon: "award", description: "Đề tài NCKH, giải thưởng, chứng chỉ và kinh nghiệm thực tập", available: false, phaseTag: "GĐ 4" },
       { label: "Biểu đồ năng lực số", href: "/student/competency", icon: "radar", description: "Radar 5 trục năng lực và Portfolio chia sẻ nhà tuyển dụng", available: false, phaseTag: "GĐ 4" },
@@ -56,7 +56,7 @@ export const PORTAL_CONFIGS: Record<UserRole, PortalConfig> = {
     basePath: "/advisor",
     items: [
       { label: "Tổng quan lớp cố vấn", href: "/advisor", icon: "layout-dashboard", description: "Thống kê sinh viên, hồ sơ chờ sơ duyệt và cảnh báo mở", available: true },
-      { label: "Sơ duyệt một cửa", href: "/advisor/requests", icon: "file-check", description: "Xác nhận các thủ tục yêu cầu ý kiến cố vấn học tập", available: false, phaseTag: "GĐ 3" },
+      { label: "Sơ duyệt một cửa", href: "/advisor/requests", icon: "file-check", description: "Xác nhận các thủ tục yêu cầu ý kiến cố vấn học tập", available: true },
       { label: "Xác minh NCKH", href: "/advisor/achievements", icon: "award", description: "Kiểm duyệt minh chứng NCKH, giải thưởng và thực tập", available: false, phaseTag: "GĐ 4" },
       { label: "Cảnh báo sớm học vụ", href: "/advisor/alerts", icon: "alert-triangle", description: "Phân loại 3 mức độ rủi ro và ghi nhận biên bản tư vấn", available: false, phaseTag: "GĐ 5" },
     ],
@@ -68,7 +68,7 @@ export const PORTAL_CONFIGS: Record<UserRole, PortalConfig> = {
     basePath: "/staff",
     items: [
       { label: "Bàn làm việc", href: "/staff", icon: "layout-dashboard", description: "Hàng đợi SLA, danh mục thủ tục và tin nghề nghiệp", available: true },
-      { label: "Hàng đợi một cửa", href: "/staff/requests", icon: "file-check", description: "Thẩm định hồ sơ, yêu cầu bổ sung và phát hành PDF/QR", available: false, phaseTag: "GĐ 3" },
+      { label: "Hàng đợi một cửa", href: "/staff/requests", icon: "file-check", description: "Thẩm định hồ sơ, yêu cầu bổ sung và phát hành PDF/QR", available: true }, { label: "Danh mục thủ tục", href: "/staff/procedures", icon: "clipboard-list", description: "Cấu hình thủ tục một cửa, SLA và lệ phí", available: true },
       { label: "Quản lý học vụ", href: "/staff/academics", icon: "graduation-cap", description: "Cập nhật bảng điểm học kỳ và tỷ lệ chuyên cần", available: false, phaseTag: "GĐ 4" },
       { label: "Duyệt NCKH & Chứng chỉ", href: "/staff/achievements", icon: "award", description: "Xác minh thành tích và tính điểm năng lực số", available: false, phaseTag: "GĐ 4" },
       { label: "Cơ hội nghề nghiệp", href: "/staff/opportunities", icon: "briefcase", description: "Đăng tải tin thực tập/việc làm gắn trục năng lực mục tiêu", available: false, phaseTag: "GĐ 4" },
@@ -87,7 +87,7 @@ export const PORTAL_CONFIGS: Record<UserRole, PortalConfig> = {
       { label: "Học kỳ đào tạo", href: "/admin/terms", icon: "calendar", description: "Quản lý học kỳ và đánh dấu học kỳ hiện tại", available: true },
       { label: "Học phần & 5 trục", href: "/admin/courses", icon: "book-open", description: "Ánh xạ học phần vào 5 trục Biểu đồ năng lực số", available: true },
       { label: "Người dùng & CSV", href: "/admin/users", icon: "shield", description: "Quản lý tài khoản trong tổ chức và nhập sinh viên từ CSV", available: true },
-      { label: "Danh mục thủ tục", href: "/admin/procedures", icon: "clipboard-list", description: "Thiết lập quy trình một cửa, SLA và lệ phí", available: false, phaseTag: "GĐ 3" },
+      { label: "Danh mục thủ tục", href: "/admin/procedures", icon: "clipboard-list", description: "Thiết lập quy trình một cửa, SLA và lệ phí", available: true },
     ],
   },
   SUPER_ADMIN: {
