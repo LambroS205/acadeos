@@ -1,7 +1,10 @@
+import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   Award,
   FileCheck2,
+  Radar,
   Users,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -9,6 +12,7 @@ import { requireRole } from "@/lib/auth";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { ProceduresOverviewTable } from "@/components/dashboard/PortalTables";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -29,6 +33,7 @@ export default async function AdvisorDashboardPage() {
     openAlertsCount,
     pendingAchievementsCount,
     advisorProcedures,
+    orgStudents,
   ] = await Promise.all([
     prisma.academicClass.count({
       where: { organizationId: orgId, advisorId },
@@ -50,6 +55,17 @@ export default async function AdvisorDashboardPage() {
         requiresAdvisor: true,
         feeAmount: true,
         isActive: true,
+      },
+    }),
+    prisma.profile.findMany({
+      where: { organizationId: orgId, role: "STUDENT" },
+      orderBy: { userCode: "asc" },
+      take: 20,
+      select: {
+        id: true,
+        userCode: true,
+        fullName: true,
+        academicClass: { select: { code: true } },
       },
     }),
   ]);
@@ -93,6 +109,45 @@ export default async function AdvisorDashboardPage() {
           icon={<AlertTriangle className="size-5" />}
         />
       </section>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Radar className="size-4 text-primary" />
+            Theo dõi Biểu đồ năng lực số sinh viên ({orgStudents.length})
+          </CardTitle>
+          <CardDescription>
+            Chọn sinh viên để xem chi tiết Radar 5 trục, GPA tích lũy và thành tích NCKH.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {orgStudents.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Chưa có sinh viên nào trong tổ chức.</p>
+          ) : (
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {orgStudents.map((st) => (
+                <div
+                  key={st.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-slate-50/70 px-4 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-foreground">{st.fullName}</p>
+                    <p className="font-mono text-xs text-muted-foreground">
+                      {st.userCode} {st.academicClass ? `· ${st.academicClass.code}` : ""}
+                    </p>
+                  </div>
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/advisor/students/${st.id}`}>
+                      Hồ sơ
+                      <ArrowRight className="size-3.5" />
+                    </Link>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
