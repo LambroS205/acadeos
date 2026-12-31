@@ -102,12 +102,14 @@ export default async function AdvisorDashboardPage() {
           hint="Minh chứng chưa duyệt"
           icon={<Award className="size-5" />}
         />
-        <StatCard
-          label="Cảnh báo sớm đang mở"
-          value={openAlertsCount}
-          hint="Theo quy chế cảnh báo của trường"
-          icon={<AlertTriangle className="size-5" />}
-        />
+        <Link href="/advisor/alerts" className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <StatCard
+            label="Cảnh báo sớm đang mở"
+            value={openAlertsCount}
+            hint="Nhấn để quét & xử lý cảnh báo"
+            icon={<AlertTriangle className="size-5" />}
+          />
+        </Link>
       </section>
 
       <Card>

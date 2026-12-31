@@ -46,7 +46,7 @@ export const PORTAL_CONFIGS: Record<UserRole, PortalConfig> = {
       { label: "NCKH & Thành tích", href: "/student/achievements", icon: "award", description: "Đề tài NCKH, giải thưởng, chứng chỉ và kinh nghiệm thực tập", available: true },
       { label: "Biểu đồ năng lực số", href: "/student/competency", icon: "radar", description: "Radar 5 trục năng lực và Portfolio chia sẻ nhà tuyển dụng", available: true },
       { label: "Cơ hội nghề nghiệp", href: "/student/opportunities", icon: "briefcase", description: "Thực tập và việc làm gợi ý theo độ phù hợp năng lực", available: true },
-      { label: "Cảnh báo học vụ", href: "/student/alerts", icon: "alert-triangle", description: "Nhắc nhở sớm về chuyên cần và kết quả học tập", available: false, phaseTag: "GĐ 5" },
+      { label: "Cảnh báo học vụ", href: "/student/alerts", icon: "alert-triangle", description: "Nhắc nhở sớm về chuyên cần và kết quả học tập", available: true },
     ],
   },
   ADVISOR: {
@@ -58,7 +58,7 @@ export const PORTAL_CONFIGS: Record<UserRole, PortalConfig> = {
       { label: "Tổng quan lớp cố vấn", href: "/advisor", icon: "layout-dashboard", description: "Thống kê sinh viên, hồ sơ chờ sơ duyệt và cảnh báo mở", available: true },
       { label: "Sơ duyệt một cửa", href: "/advisor/requests", icon: "file-check", description: "Xác nhận các thủ tục yêu cầu ý kiến cố vấn học tập", available: true },
       { label: "Xác minh NCKH", href: "/advisor/achievements", icon: "award", description: "Kiểm duyệt minh chứng NCKH, giải thưởng và thực tập", available: true },
-      { label: "Cảnh báo sớm học vụ", href: "/advisor/alerts", icon: "alert-triangle", description: "Phân loại 3 mức độ rủi ro và ghi nhận biên bản tư vấn", available: false, phaseTag: "GĐ 5" },
+      { label: "Cảnh báo sớm học vụ", href: "/advisor/alerts", icon: "alert-triangle", description: "Phân loại 3 mức độ rủi ro và ghi nhận biên bản tư vấn", available: true },
     ],
   },
   STAFF: {

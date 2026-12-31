@@ -170,7 +170,7 @@ export function evaluateEarlyWarning(
   }
 
   if (params.previousGpa4 !== null) {
-    const drop = params.previousGpa4 - params.currentGpa4;
+    const drop = Math.round((params.previousGpa4 - params.currentGpa4) * 100) / 100;
     if (drop >= rules.mediumGpaDrop) {
       escalate("MEDIUM");
       reasons.push(`GPA kỳ giảm mạnh ${drop.toFixed(2)} điểm so với kỳ trước.`);

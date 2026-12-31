@@ -1,4 +1,6 @@
+import Link from "next/link";
 import {
+  AlertTriangle,
   Briefcase,
   FileCheck2,
   GraduationCap,
@@ -30,6 +32,7 @@ export default async function StudentDashboardPage() {
     activeOpportunitiesCount,
     procedures,
     currentTerm,
+    openAlertsCount,
   ] = await Promise.all([
     prisma.serviceRequest.count({
       where: { organizationId: orgId, studentId },
@@ -56,6 +59,9 @@ export default async function StudentDashboardPage() {
     prisma.academicTerm.findFirst({
       where: { organizationId: orgId, isCurrent: true },
       select: { name: true, code: true },
+    }),
+    prisma.earlyWarningAlert.count({
+      where: { organizationId: orgId, studentId, status: { not: "RESOLVED" } },
     }),
   ]);
 
@@ -109,6 +115,16 @@ export default async function StudentDashboardPage() {
           icon={<Briefcase className="size-5" />}
         />
       </section>
+
+      {openAlertsCount > 0 ? (
+        <Link href="/student/alerts" className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-5 py-3.5 text-sm transition-colors hover:bg-amber-50">
+          <span className="flex items-center gap-2.5 font-medium text-amber-950">
+            <AlertTriangle className="size-4 text-amber-600" aria-hidden="true" />
+            Bạn có {openAlertsCount} cảnh báo học vụ đang cần lưu ý.
+          </span>
+          <span className="text-xs font-semibold text-amber-800 underline">Xem chi tiết</span>
+        </Link>
+      ) : null}
 
       <Card>
         <CardHeader>
