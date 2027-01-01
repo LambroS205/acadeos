@@ -7,6 +7,9 @@ Tất cả tài liệu `.md` và tài liệu/sơ đồ `.html` phục vụ con n
 * [Tài liệu đặc tả dự án AcadeOS](01-tong-quan/acadeos-spec.md) — Tổng quan nghiệp vụ, phạm vi khoanh vùng, phân quyền RBAC, tech stack và quy tắc phát triển cho hệ thống AcadeOS.
 * [Thuyết minh khóa luận tốt nghiệp AcadeOS](01-tong-quan/thuyet-minh-khoa-luan-acadeos.docx) — Thuyết minh khóa luận tốt nghiệp chuẩn APAG gồm trang bìa, lời cam đoan, mục lục, phần mở đầu, đề cương chi tiết 5 chương và tài liệu tham khảo.
 * [Kế hoạch phát triển chi tiết AcadeOS](01-tong-quan/development-roadmap.md) — Lộ trình thực hiện 7 giai đoạn (10 tuần, đến 14/03/2027) từ thiết lập hạ tầng Cloud, xây dựng các phân hệ Multi-Tenant, kiểm thử đến hoàn thiện khóa luận.
+* [Báo cáo Khóa luận tốt nghiệp AcadeOS (Word)](01-tong-quan/bao-cao-khoa-luan-acadeos.docx) — Báo cáo đầy đủ 5 chương chuẩn thể thức đen trắng APAG (4 section đánh số trang, Mục lục tự động, 6 sơ đồ UML/ERD, 8 ảnh giao diện thật, 16 tài liệu tham khảo IEEE).
+* [Báo cáo Khóa luận tốt nghiệp AcadeOS (PDF)](01-tong-quan/bao-cao-khoa-luan-acadeos.pdf) — Bản xuất in PDF chính thức từ Microsoft Word sau khi cập nhật Mục lục tự động và kiểm chứng toàn bộ bố cục.
+* [Slide bảo vệ Khóa luận tốt nghiệp AcadeOS](01-tong-quan/slide-bao-ve-acadeos.pptx) — Bộ 14 slide thuyết trình 16:9 trình bày kiến trúc Multi-Tenant, kết quả sản phẩm thực tế, so sánh APAG vs Demo-Uni và kết quả kiểm thử.
 
 ## 02-ky-thuat/ — Kiến trúc, API, CSDL, bảo mật, tích hợp
 
@@ -19,7 +22,7 @@ Tất cả tài liệu `.md` và tài liệu/sơ đồ `.html` phục vụ con n
 
 ## 04-van-hanh/ — Deploy Vercel/Supabase, CI/CD, backup, runbook
 
-* *(Chưa có tài liệu)*
+* [Kịch bản demo trực tiếp & Chuẩn bị phản biện AcadeOS](04-van-hanh/kich-ban-demo-bao-ve.md) — Kịch bản trình diễn live 12 phút trên Vercel (apag & demo-uni), bảng tài khoản/URL, phương án dự phòng sự cố và 8 câu hỏi phản biện Hội đồng.
 
 ## 05-mau/ — Biểu mẫu, template, checklist tái sử dụng
 
